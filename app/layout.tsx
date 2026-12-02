@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { ToastProvider } from "@/components/toast-provider";
 import "./globals.css";
 
 const plusJakarta = localFont({
@@ -88,7 +89,9 @@ export default function RootLayout({
         >
           Saltar al contenido
         </a>
-        <div className="flex flex-1 flex-col">{children}</div>
+        <ToastProvider>
+          <div className="flex flex-1 flex-col">{children}</div>
+        </ToastProvider>
         {process.env.NODE_ENV === "development" ? (
           <Script id="sw-dev-cleanup" strategy="beforeInteractive">
             {devSwCleanupScript}

@@ -389,11 +389,11 @@ export interface FinanceSummary {
   - *Criterio de aceptación:* `npm run typecheck` y tests unitarios de `finance.test.ts` + `storage.test.ts` pasan al 100%.
 
 ### Fase 2: UI operativa, CRUD local y sistema de Toasts
-- [ ] **2.1** Configurar `app/globals.css` (tokens `@theme`, `:focus-visible`, `prefers-reduced-motion` respetuoso) y `app/layout.tsx` (fuentes, `Metadata`, `Viewport`, `skip-link`, cleanup dev SW).
-- [ ] **2.2** Implementar `components/toast-provider.tsx` (duración exacta `3000ms`, tonos esmeralda/ámbar/rojo, `aria-live="polite"`, no bloqueante, botón **Deshacer** al eliminar).
-- [ ] **2.3** Implementar `components/summary-metrics.tsx` y `components/budget-card.tsx` (barra visual con marcadores 80%/100% y edición inline/modal del presupuesto límite).
-- [ ] **2.4** Implementar `components/movement-form.tsx` (alta y edición con validación inline), `components/movement-filters.tsx`, `components/movement-item.tsx` y `components/movement-list.tsx`.
-- [ ] **2.5** Ensamblar `components/expense-tracker-app.tsx` y `app/page.tsx`.
+- [x] **2.1** Configurar `app/globals.css` (tokens `@theme`, `:focus-visible`, `prefers-reduced-motion` respetuoso) y `app/layout.tsx` (fuentes, `Metadata`, `Viewport`, `skip-link`, cleanup dev SW).
+- [x] **2.2** Implementar `components/toast-provider.tsx` (duración exacta `3000ms`, tonos esmeralda/ámbar/rojo, `aria-live="polite"`, no bloqueante, botón **Deshacer** al eliminar).
+- [x] **2.3** Implementar `components/summary-metrics.tsx` y `components/budget-card.tsx` (barra visual con marcadores 80%/100% y edición inline/modal del presupuesto límite).
+- [x] **2.4** Implementar `components/movement-form.tsx` (alta y edición con validación inline), `components/movement-filters.tsx`, `components/movement-item.tsx` y `components/movement-list.tsx`.
+- [x] **2.5** Ensamblar `components/expense-tracker-app.tsx` y `app/page.tsx`.
   - *Criterio de aceptación:* CRUD completo funcional, totales exactos, persistencia tras recarga y Toasts verificados en los 4 eventos requeridos.
 
 ### Fase 3: Service Worker offline, conectividad, InstallPrompt y Notificaciones nativas

@@ -1,0 +1,194 @@
+"use client";
+
+import { useState } from "react";
+import { AlertTriangle, Check, Pencil, X } from "lucide-react";
+import { centsToInputValue, formatCurrency, formatPercentage, parseAmountToCents } from "@/lib/format";
+import type { FinanceSummary } from "@/lib/types";
+
+interface BudgetCardProps {
+  summary: FinanceSummary;
+  onUpdateBudget: (limitCents: number) => void;
+}
+
+export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
+  const [editing, setEditing] = useState(false);
+  const [rawLimit, setRawLimit] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const openEditor = () => {
+    setRawLimit(centsToInputValue(summary.budgetLimitCents));
+    setError(null);
+    setEditing(true);
+  };
+
+  const cancelEditor = () => {
+    setEditing(false);
+    setError(null);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsed = parseAmountToCents(rawLimit);
+    if (!parsed) {
+      setError("Ingresa un monto válido mayor a $0.00 (máximo 2 decimales).");
+      return;
+    }
+
+    onUpdateBudget(parsed);
+    setEditing(false);
+    setError(null);
+  };
+
+  const barClass =
+    summary.alertLevel === "exceeded"
+      ? "bg-danger"
+      : summary.alertLevel === "warning"
+        ? "bg-amber"
+        : "bg-emerald";
+
+  const statusBadgeClass =
+    summary.alertLevel === "exceeded"
+      ? "bg-danger-soft text-danger-ink"
+      : summary.alertLevel === "warning"
+        ? "bg-amber-soft text-amber-ink"
+        : "bg-emerald-soft text-emerald-ink";
+
+  const statusLabel =
+    summary.alertLevel === "exceeded"
+      ? "Límite superado"
+      : summary.alertLevel === "warning"
+        ? "Cerca del límite (≥ 80%)"
+        : "Dentro del presupuesto";
+
+  return (
+    <section
+      aria-label="Presupuesto límite"
+      className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-text">Presupuesto límite</h2>
+          <p className="mt-0.5 text-[13px] text-muted tabular-nums">
+            Límite configurado:{" "}
+            <strong className="font-semibold text-text">
+              {formatCurrency(summary.budgetLimitCents)}
+            </strong>{" "}
+            ·{" "}
+            {summary.budgetRemainingCents >= 0
+              ? `Restan ${formatCurrency(summary.budgetRemainingCents)}`
+              : `Excedido por ${formatCurrency(Math.abs(summary.budgetRemainingCents))}`}
+          </p>
+        </div>
+
+        {!editing ? (
+          <button
+            type="button"
+            onClick={openEditor}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-text transition-colors duration-150 hover:bg-panel active:scale-[0.98]"
+          >
+            <Pencil className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            <span>Editar límite</span>
+          </button>
+        ) : null}
+      </div>
+
+      {editing ? (
+        <form onSubmit={handleSubmit} className="mt-4 space-y-2.5" noValidate>
+          <label
+            htmlFor="budget-limit-input"
+            className="block text-[13px] font-semibold text-text"
+          >
+            Nuevo presupuesto límite (MXN)
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="budget-limit-input"
+              type="text"
+              inputMode="decimal"
+              value={rawLimit}
+              onChange={(e) => {
+                setRawLimit(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder="2000.00"
+              autoFocus
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={error ? "budget-limit-error" : undefined}
+              className="min-h-11 flex-1 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-base font-medium text-text tabular-nums placeholder:text-muted/70"
+            />
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-emerald-hover active:scale-[0.98] sm:flex-none"
+              >
+                <Check className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                <span>Guardar</span>
+              </button>
+              <button
+                type="button"
+                onClick={cancelEditor}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text transition-colors duration-150 hover:bg-panel active:scale-[0.98]"
+              >
+                <X className="size-4" strokeWidth={2} aria-hidden="true" />
+                <span>Cancelar</span>
+              </button>
+            </div>
+          </div>
+          {error ? (
+            <p id="budget-limit-error" className="text-[13px] font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+
+      <div className="mt-4 space-y-2">
+        <div className="flex items-center justify-between gap-2 text-[13px]">
+          <span
+            className={[
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold",
+              statusBadgeClass,
+            ].join(" ")}
+          >
+            {summary.alertLevel !== "normal" ? (
+              <AlertTriangle className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+            ) : null}
+            <span>{statusLabel}</span>
+          </span>
+
+          <span
+            data-testid="budget-percentage"
+            className="font-bold text-text tabular-nums"
+          >
+            {formatPercentage(summary.consumedPercentage)} consumido
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label="Porcentaje de presupuesto consumido"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(summary.progressWidthPercent)}
+          className="relative h-3 w-full overflow-hidden rounded-full bg-panel"
+        >
+          <div
+            className={`h-full rounded-full transition-[width,background-color] duration-200 ease-out ${barClass}`}
+            style={{ width: `${summary.progressWidthPercent}%` }}
+          />
+          <span
+            aria-hidden="true"
+            title="Umbral de alerta: 80%"
+            className="absolute inset-y-0 left-[80%] w-0.5 bg-text/30"
+          />
+        </div>
+
+        <div className="flex justify-between text-[13px] text-muted tabular-nums">
+          <span>0%</span>
+          <span>Alerta 80%</span>
+          <span>100%</span>
+        </div>
+      </div>
+    </section>
+  );
+}
