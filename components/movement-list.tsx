@@ -23,17 +23,12 @@ export function MovementList({
 }: MovementListProps) {
   if (totalCount === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line-strong bg-panel/60 px-6 py-10 text-center">
-        <span
-          aria-hidden="true"
-          className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-surface text-emerald-ink"
-        >
-          <Wallet className="size-5" strokeWidth={2} />
-        </span>
-        <h3 className="mt-3 text-base font-bold text-text">
-          Aún no tienes movimientos registrados
+      <div className="rounded-2xl border border-dashed border-line-strong bg-panel/60 px-6 py-8 text-center">
+        <h3 className="inline-flex items-center justify-center gap-2 text-base font-bold text-text">
+          <Wallet className="size-5 shrink-0 text-emerald-ink" strokeWidth={2} aria-hidden="true" />
+          <span>Aún no tienes movimientos registrados</span>
         </h3>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
           Agrega tu primer ingreso o gasto diario arriba; todo se guarda al instante en tu
           dispositivo incluso sin conexión.
         </p>

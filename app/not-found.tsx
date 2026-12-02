@@ -14,7 +14,7 @@ export default function NotFoundPage() {
         <div className="mt-6 flex justify-center">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-emerald-hover"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-btn-emerald px-5 py-2.5 text-sm font-semibold text-btn-emerald-fg transition-colors duration-150 hover:bg-btn-emerald-hover"
           >
             Volver al inicio
           </Link>

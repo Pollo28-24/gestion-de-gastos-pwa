@@ -75,7 +75,7 @@ export function MovementFilters({
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           placeholder="Buscar concepto o categoría…"
-          className="min-h-11 w-full rounded-xl border border-line-strong bg-surface py-2 pl-9 pr-3.5 text-base text-text placeholder:text-muted/70 sm:text-sm"
+          className="min-h-11 w-full rounded-xl border border-line-strong bg-surface py-2 pl-9 pr-3.5 text-base text-text placeholder:text-muted sm:text-sm"
         />
       </div>
     </div>

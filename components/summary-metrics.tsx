@@ -14,8 +14,8 @@ export function SummaryMetrics({ summary }: SummaryMetricsProps) {
   return (
     <section aria-label="Resumen financiero" className="space-y-3">
       <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-muted">Saldo disponible</p>
             <p
               data-testid="available-balance"

@@ -13,6 +13,7 @@ import {
 import { AlertTriangle, CheckCircle2, Trash2, X } from "lucide-react";
 
 export type ToastTone = "success" | "warning" | "danger";
+export type ToastIconKind = "check" | "alert" | "trash";
 
 export interface ToastAction {
   label: string;
@@ -23,6 +24,7 @@ export interface ShowToastInput {
   title: string;
   description?: string;
   tone?: ToastTone;
+  icon?: ToastIconKind;
   action?: ToastAction;
   dedupeKey?: string;
   durationMs?: number;
@@ -283,7 +285,7 @@ function ToastCard({
           styles.badge,
         ].join(" ")}
       >
-        <ToneIcon tone={toast.tone} />
+        <ToneIcon tone={toast.tone} icon={toast.icon} />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -325,12 +327,15 @@ function ToastCard({
   );
 }
 
-function ToneIcon({ tone }: { tone: ToastTone }) {
-  if (tone === "success") {
+function ToneIcon({ tone, icon }: { tone: ToastTone; icon?: ToastIconKind }) {
+  const kind =
+    icon ?? (tone === "success" ? "check" : tone === "warning" ? "alert" : "alert");
+
+  if (kind === "check") {
     return <CheckCircle2 className="size-5" strokeWidth={2} />;
   }
-  if (tone === "warning") {
-    return <AlertTriangle className="size-5" strokeWidth={2} />;
+  if (kind === "trash") {
+    return <Trash2 className="size-5" strokeWidth={2} />;
   }
-  return <Trash2 className="size-5" strokeWidth={2} />;
+  return <AlertTriangle className="size-5" strokeWidth={2} />;
 }

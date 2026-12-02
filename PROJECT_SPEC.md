@@ -405,13 +405,13 @@ export interface FinanceSummary {
   - *Criterio de aceptación:* En `npm run build && npm run start`, la app instala, opera offline sin consola con errores y dispara la notificación nativa desde el SW al cruzar el 80%.
 
 ### Fase 4: Pruebas, auditoría de calidad y pulido
-- [ ] **4.1** Ejecutar suite Vitest + `tsc --noEmit` + `eslint` + `npm run build`.
-- [ ] **4.2** Pasar auditoría `impeccable audit` (accesibilidad, contraste, touch targets `>= 44px`, overflow en `320px`/`390px`) y `harden` (textos largos, montos extremos, permisos denegados).
-- [ ] **4.3** Ejecutar Lighthouse sobre build de producción (`npm run start`) verificando categorías PWA/Instalabilidad, Performance, Accessibility y Best Practices.
+- [x] **4.1** Ejecutar suite Vitest + `tsc --noEmit` + `eslint` + `npm run build`.
+- [x] **4.2** Pasar auditoría `impeccable audit` (accesibilidad, contraste, touch targets `>= 44px`, overflow en `320px`/`390px`) y `harden` (textos largos, montos extremos, permisos denegados).
+- [x] **4.3** Ejecutar Lighthouse sobre build de producción (`npm run start`) verificando categorías PWA/Instalabilidad, Performance, Accessibility y Best Practices.
 
 ### Fase 5: Despliegue en Vercel y verificación final
-- [ ] **5.1** Conectar/subir repositorio o desplegar con Vercel (`vercel --prod` o integración Git) bajo dominio HTTPS activo.
-- [ ] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre la URL HTTPS de producción en escritorio y móvil/emulador en modo avión.
+- [ ] **5.1** Conectar/subir repositorio o desplegar con Vercel (`vercel --prod` o integración Git) bajo dominio HTTPS activo *(configuración `vercel.json`, `.vercelignore` y `next.config.ts` lista; pendiente remoto GitHub / sesión Vercel del usuario)*.
+- [x] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre el build de producción (`next start` local + Chrome CDP offline + servidor apagado; pendiente solo repetir verificación final sobre la URL pública HTTPS tras el paso 5.1).
 
 ---
 

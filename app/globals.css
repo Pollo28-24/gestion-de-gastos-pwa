@@ -14,9 +14,17 @@
   --accent-emerald-soft: #ecfdf5;
   --accent-emerald-ink: #065f46;
 
+  --btn-emerald-bg: #047857;
+  --btn-emerald-hover: #065f46;
+  --btn-emerald-fg: #ffffff;
+
   --accent-amber: #d97706;
   --accent-amber-soft: #fffbeb;
   --accent-amber-ink: #92400e;
+
+  --btn-amber-bg: #b45309;
+  --btn-amber-hover: #92400e;
+  --btn-amber-fg: #ffffff;
 
   --accent-danger: #dc2626;
   --accent-danger-hover: #b91c1c;
@@ -41,9 +49,17 @@
     --accent-emerald-soft: #064e3b;
     --accent-emerald-ink: #a7f3d0;
 
+    --btn-emerald-bg: #10b981;
+    --btn-emerald-hover: #34d399;
+    --btn-emerald-fg: #090f1a;
+
     --accent-amber: #f59e0b;
     --accent-amber-soft: #451a03;
     --accent-amber-ink: #fde68a;
+
+    --btn-amber-bg: #f59e0b;
+    --btn-amber-hover: #fbbf24;
+    --btn-amber-fg: #090f1a;
 
     --accent-danger: #ef4444;
     --accent-danger-hover: #dc2626;
@@ -66,9 +82,17 @@
   --color-emerald-soft: var(--accent-emerald-soft);
   --color-emerald-ink: var(--accent-emerald-ink);
 
+  --color-btn-emerald: var(--btn-emerald-bg);
+  --color-btn-emerald-hover: var(--btn-emerald-hover);
+  --color-btn-emerald-fg: var(--btn-emerald-fg);
+
   --color-amber: var(--accent-amber);
   --color-amber-soft: var(--accent-amber-soft);
   --color-amber-ink: var(--accent-amber-ink);
+
+  --color-btn-amber: var(--btn-amber-bg);
+  --color-btn-amber-hover: var(--btn-amber-hover);
+  --color-btn-amber-fg: var(--btn-amber-fg);
 
   --color-danger: var(--accent-danger);
   --color-danger-hover: var(--accent-danger-hover);

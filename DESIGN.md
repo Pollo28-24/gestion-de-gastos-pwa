@@ -41,10 +41,12 @@ description: Sistema visual en modo Operate (claro y oscuro automático según p
   - `--color-emerald-hover`: `#047857` / dark `#059669`
   - `--color-emerald-soft`: `#ECFDF5` / dark `#064E3B`
   - `--color-emerald-ink`: `#065F46` / dark `#A7F3D0`
+  - Botón CTA (`--color-btn-emerald` / `--color-btn-emerald-fg`): `#047857` con `#FFFFFF` (`5.48:1`) en claro; `#10B981` con `#090F1A` (`8.7:1`) en oscuro
 - **Ámbar (Gasto / Advertencia >= 80% / Modo Offline):**
   - `--color-amber`: `#D97706` / dark `#F59E0B`
   - `--color-amber-soft`: `#FFFBEB` / dark `#451A03`
   - `--color-amber-ink`: `#92400E` / dark `#FDE68A`
+  - Botón CTA (`--color-btn-amber` / `--color-btn-amber-fg`): `#B45309` con `#FFFFFF` (`5.02:1`) en claro; `#F59E0B` con `#090F1A` (`9.6:1`) en oscuro
 - **Rojo (Eliminación / Exceso >= 100% / Error):**
   - `--color-danger`: `#DC2626` / dark `#EF4444`
   - `--color-danger-soft`: `#FEF2F2` / dark `#450A0A`

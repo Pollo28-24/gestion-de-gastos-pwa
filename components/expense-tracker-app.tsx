@@ -196,6 +196,7 @@ export function ExpenseTrackerApp() {
 
       showToast({
         tone: "danger",
+        icon: "trash",
         durationMs: DEFAULT_TOAST_DURATION_MS,
         dedupeKey: `delete:${removed.id}`,
         title: "Movimiento eliminado",
@@ -347,6 +348,13 @@ export function ExpenseTrackerApp() {
         id="contenido-principal"
         className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8"
       >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-text">
+            Gestión de Gastos
+          </h1>
+          <span className="text-sm text-muted">Cartera personal offline</span>
+        </div>
+
         <SummaryMetrics summary={summary} />
 
         <BudgetCard summary={summary} onUpdateBudget={handleUpdateBudget} />
@@ -362,7 +370,7 @@ export function ExpenseTrackerApp() {
 
         <section aria-label="Historial de movimientos" className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-text">Historial de movimientos</h2>
+            <h2 className="text-lg font-bold text-text">Historial de movimientos</h2>
           </div>
 
           <MovementFilters

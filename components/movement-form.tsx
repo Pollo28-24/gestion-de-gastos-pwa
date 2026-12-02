@@ -84,7 +84,7 @@ export function MovementForm({
       className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-text">
+        <h2 className="text-lg font-bold text-text">
           {isEditing ? "Editar movimiento" : "Registrar movimiento"}
         </h2>
         {isEditing ? (
@@ -153,7 +153,7 @@ export function MovementForm({
               }
               aria-invalid={errors.concept ? "true" : undefined}
               aria-describedby={errors.concept ? "movement-concept-error" : undefined}
-              className="mt-1.5 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted/70"
+              className="mt-1.5 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-muted"
             />
             {errors.concept ? (
               <p id="movement-concept-error" className="mt-1 text-[13px] font-medium text-danger">
@@ -181,7 +181,7 @@ export function MovementForm({
               placeholder="0.00"
               aria-invalid={errors.amount ? "true" : undefined}
               aria-describedby={errors.amount ? "movement-amount-error" : undefined}
-              className="mt-1.5 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-base font-medium text-text tabular-nums placeholder:text-muted/70"
+              className="mt-1.5 min-h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-base font-medium text-text tabular-nums placeholder:text-muted"
             />
             {errors.amount ? (
               <p id="movement-amount-error" className="mt-1 text-[13px] font-medium text-danger">
@@ -215,10 +215,10 @@ export function MovementForm({
         <button
           type="submit"
           className={[
-            "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 active:scale-[0.99]",
+            "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 active:scale-[0.99]",
             type === "income"
-              ? "bg-emerald hover:bg-emerald-hover"
-              : "bg-amber hover:opacity-95",
+              ? "bg-btn-emerald text-btn-emerald-fg hover:bg-btn-emerald-hover"
+              : "bg-btn-amber text-btn-amber-fg hover:bg-btn-amber-hover",
           ].join(" ")}
         >
           {isEditing ? (

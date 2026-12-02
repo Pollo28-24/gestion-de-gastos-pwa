@@ -20,6 +20,7 @@ export default function OfflinePage() {
             alt=""
             fill
             sizes="64px"
+            unoptimized
             className="object-contain"
           />
         </div>
@@ -31,7 +32,7 @@ export default function OfflinePage() {
         <div className="mt-6 flex justify-center">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-emerald-hover"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-btn-emerald px-5 py-2.5 text-sm font-semibold text-btn-emerald-fg transition-colors duration-150 hover:bg-btn-emerald-hover"
           >
             Ir a mi cartera
           </Link>

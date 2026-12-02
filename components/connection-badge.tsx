@@ -30,7 +30,7 @@ export function ConnectionBadge() {
       data-testid="connection-status"
       data-online={isOnline ? "true" : "false"}
       className={[
-        "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition-colors duration-150",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-semibold transition-colors duration-150 sm:px-3",
         isOnline
           ? "border-emerald/25 bg-emerald-soft text-emerald-ink"
           : "border-amber/40 bg-amber-soft text-amber-ink",

@@ -67,7 +67,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-text">Presupuesto límite</h2>
+          <h2 className="text-lg font-bold text-text">Presupuesto límite</h2>
           <p className="mt-0.5 text-[13px] text-muted tabular-nums">
             Límite configurado:{" "}
             <strong className="font-semibold text-text">
@@ -114,12 +114,12 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
               autoFocus
               aria-invalid={error ? "true" : undefined}
               aria-describedby={error ? "budget-limit-error" : undefined}
-              className="min-h-11 flex-1 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-base font-medium text-text tabular-nums placeholder:text-muted/70"
+              className="min-h-11 flex-1 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-base font-medium text-text tabular-nums placeholder:text-muted"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-emerald-hover active:scale-[0.98] sm:flex-none"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-btn-emerald px-4 py-2 text-sm font-semibold text-btn-emerald-fg transition-colors duration-150 hover:bg-btn-emerald-hover active:scale-[0.98] sm:flex-none"
               >
                 <Check className="size-4" strokeWidth={2.2} aria-hidden="true" />
                 <span>Guardar</span>
