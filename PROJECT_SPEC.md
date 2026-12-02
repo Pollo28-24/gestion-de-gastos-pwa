@@ -397,11 +397,11 @@ export interface FinanceSummary {
   - *Criterio de aceptación:* CRUD completo funcional, totales exactos, persistencia tras recarga y Toasts verificados en los 4 eventos requeridos.
 
 ### Fase 3: Service Worker offline, conectividad, InstallPrompt y Notificaciones nativas
-- [ ] **3.1** Implementar `app/manifest.ts` y `app/offline/page.tsx` + `app/not-found.tsx`.
-- [ ] **3.2** Implementar `public/sw.js` (precache del shell `/`, `/offline`, `/manifest.webmanifest`, iconos; cache dinámico `/_next/static/*`; `networkFirst` para navegación; listeners `message` y `notificationclick` para alertas de presupuesto).
-- [ ] **3.3** Implementar `components/pwa-register.tsx` (registro seguro en prod, actualización controlada, limpieza automática en dev).
-- [ ] **3.4** Implementar `components/connection-badge.tsx` (reactivo `En línea` / `Modo Offline`) e `InstallPrompt` (`components/install-prompt.tsx`) con `beforeinstallprompt`, `standalone` e iOS guide.
-- [ ] **3.5** Implementar `lib/notifications.ts` y `components/notification-toggle.tsx` integrados en `expense-tracker-app.tsx` para solicitud segura de permiso, disparo vía Service Worker al alcanzar `>= 80%` y deduplicación de umbral (`tests/notifications.test.ts`).
+- [x] **3.1** Implementar `app/manifest.ts` y `app/offline/page.tsx` + `app/not-found.tsx`.
+- [x] **3.2** Implementar `public/sw.js` (precache del shell `/`, `/offline`, `/manifest.webmanifest`, iconos; cache dinámico `/_next/static/*`; `networkFirst` para navegación; listeners `message` y `notificationclick` para alertas de presupuesto).
+- [x] **3.3** Implementar `components/pwa-register.tsx` (registro seguro en prod, actualización controlada, limpieza automática en dev).
+- [x] **3.4** Implementar `components/connection-badge.tsx` (reactivo `En línea` / `Modo Offline`) e `InstallPrompt` (`components/install-prompt.tsx`) con `beforeinstallprompt`, `standalone` e iOS guide.
+- [x] **3.5** Implementar `lib/notifications.ts` y `components/notification-toggle.tsx` integrados en `expense-tracker-app.tsx` para solicitud segura de permiso, disparo vía Service Worker al alcanzar `>= 80%` y deduplicación de umbral (`tests/notifications.test.ts`).
   - *Criterio de aceptación:* En `npm run build && npm run start`, la app instala, opera offline sin consola con errores y dispara la notificación nativa desde el SW al cruzar el 80%.
 
 ### Fase 4: Pruebas, auditoría de calidad y pulido

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { PwaRegister } from "@/components/pwa-register";
 import { ToastProvider } from "@/components/toast-provider";
 import "./globals.css";
 
@@ -91,6 +92,7 @@ export default function RootLayout({
         </a>
         <ToastProvider>
           <div className="flex flex-1 flex-col">{children}</div>
+          <PwaRegister />
         </ToastProvider>
         {process.env.NODE_ENV === "development" ? (
           <Script id="sw-dev-cleanup" strategy="beforeInteractive">
