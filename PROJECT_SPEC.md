@@ -381,11 +381,11 @@ export interface FinanceSummary {
   - *Criterio de aceptación:* Todos los PNG existen, son válidos y corresponden al tamaño declarado.
 
 ### Fase 1: Base Next.js, configuración PWA y modelo de datos
-- [ ] **1.1** Inicializar proyecto Next.js 16 (App Router, TypeScript `strict: true`, Tailwind v4, ESLint, Vitest) conservando `tercer parcial.png` y `PROJECT_SPEC.md`.
-- [ ] **1.2** Configurar `next.config.ts`, `vercel.json`, `.vercelignore` y `.gitignore` replicando las cabeceras PWA y de seguridad probadas en `PWARECETASSIMPLES`.
-- [ ] **1.3** Implementar `lib/types.ts`, `lib/categories.ts` y `lib/format.ts`.
-- [ ] **1.4** Implementar lógica financiera pura en `lib/finance.ts` (totales, saldo disponible, porcentaje, nivel de alerta, umbral 80%/100%).
-- [ ] **1.5** Implementar store persistente versionado en `lib/storage.ts` (`gastos_pwa:state:v1`, validación defensiva, `useSyncExternalStore`, `try/catch`).
+- [x] **1.1** Inicializar proyecto Next.js 16 (App Router, TypeScript `strict: true`, Tailwind v4, ESLint, Vitest) conservando `tercer parcial.png` y `PROJECT_SPEC.md`.
+- [x] **1.2** Configurar `next.config.ts`, `vercel.json`, `.vercelignore` y `.gitignore` replicando las cabeceras PWA y de seguridad probadas en `PWARECETASSIMPLES`.
+- [x] **1.3** Implementar `lib/types.ts`, `lib/categories.ts` y `lib/format.ts`.
+- [x] **1.4** Implementar lógica financiera pura en `lib/finance.ts` (totales, saldo disponible, porcentaje, nivel de alerta, umbral 80%/100%).
+- [x] **1.5** Implementar store persistente versionado en `lib/storage.ts` (`gastos_pwa:state:v1`, validación defensiva, `useSyncExternalStore`, `try/catch`).
   - *Criterio de aceptación:* `npm run typecheck` y tests unitarios de `finance.test.ts` + `storage.test.ts` pasan al 100%.
 
 ### Fase 2: UI operativa, CRUD local y sistema de Toasts
