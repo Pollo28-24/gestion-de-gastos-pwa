@@ -77,6 +77,7 @@ export function MovementForm({
   };
 
   const isEditing = Boolean(editingMovement);
+  const quickAmounts = [50, 100, 200, 500] as const;
 
   return (
     <section
@@ -91,7 +92,7 @@ export function MovementForm({
           <button
             type="button"
             onClick={onCancelEdit}
-            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-line-strong px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:bg-panel hover:text-text"
+            className="motion-press inline-flex min-h-11 items-center gap-1 rounded-xl border border-line-strong px-3 py-1.5 text-[13px] font-semibold text-muted hover:bg-panel hover:text-text"
           >
             <X className="size-4" strokeWidth={2} aria-hidden="true" />
             <span>Cancelar</span>
@@ -106,7 +107,7 @@ export function MovementForm({
             onClick={() => handleTypeChange("expense")}
             aria-pressed={type === "expense"}
             className={[
-              "min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors duration-150 active:scale-[0.985]",
+              "motion-press min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold",
               type === "expense"
                 ? "border-amber bg-amber-soft text-amber-ink"
                 : "border-line-strong bg-surface text-muted hover:bg-panel hover:text-text",
@@ -119,7 +120,7 @@ export function MovementForm({
             onClick={() => handleTypeChange("income")}
             aria-pressed={type === "income"}
             className={[
-              "min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors duration-150 active:scale-[0.985]",
+              "motion-press min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold",
               type === "income"
                 ? "border-emerald bg-emerald-soft text-emerald-ink"
                 : "border-line-strong bg-surface text-muted hover:bg-panel hover:text-text",
@@ -188,6 +189,21 @@ export function MovementForm({
                 {errors.amount}
               </p>
             ) : null}
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Montos rápidos">
+              {quickAmounts.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setRawAmount(String(preset));
+                    if (errors.amount) setErrors((prev) => ({ ...prev, amount: undefined }));
+                  }}
+                  className="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong bg-panel/70 px-3 py-1.5 text-[13px] font-semibold text-text tabular-nums hover:bg-panel"
+                >
+                  ${preset}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -215,7 +231,7 @@ export function MovementForm({
         <button
           type="submit"
           className={[
-            "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-150 active:scale-[0.99]",
+            "motion-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold",
             type === "income"
               ? "bg-btn-emerald text-btn-emerald-fg hover:bg-btn-emerald-hover"
               : "bg-btn-amber text-btn-amber-fg hover:bg-btn-amber-hover",

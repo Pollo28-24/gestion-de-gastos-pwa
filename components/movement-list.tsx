@@ -1,6 +1,6 @@
 "use client";
 
-import { Wallet } from "lucide-react";
+import { ListPlus, Wallet } from "lucide-react";
 import { MovementItem } from "@/components/movement-item";
 import type { Movement } from "@/lib/types";
 
@@ -8,18 +8,22 @@ interface MovementListProps {
   movements: readonly Movement[];
   totalCount: number;
   editingId: string | null;
+  recentMovementId: string | null;
   onEdit: (movement: Movement) => void;
   onDelete: (id: string) => void;
   onResetFilters: () => void;
+  onLoadSample: () => void;
 }
 
 export function MovementList({
   movements,
   totalCount,
   editingId,
+  recentMovementId,
   onEdit,
   onDelete,
   onResetFilters,
+  onLoadSample,
 }: MovementListProps) {
   if (totalCount === 0) {
     return (
@@ -28,10 +32,19 @@ export function MovementList({
           <Wallet className="size-5 shrink-0 text-emerald-ink" strokeWidth={2} aria-hidden="true" />
           <span>Aún no tienes movimientos registrados</span>
         </h3>
-        <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
-          Agrega tu primer ingreso o gasto diario arriba; todo se guarda al instante en tu
-          dispositivo incluso sin conexión.
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
+          Registra tu primer ingreso o gasto diario arriba; se guarda al instante en tu
+          dispositivo incluso en modo avión.
         </p>
+        <button
+          type="button"
+          onClick={onLoadSample}
+          data-testid="load-sample-button"
+          className="motion-press mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2 text-[13px] font-semibold text-text hover:bg-panel"
+        >
+          <ListPlus className="size-4 shrink-0 text-emerald-ink" strokeWidth={2} aria-hidden="true" />
+          <span>Cargar datos de ejemplo</span>
+        </button>
       </div>
     );
   }
@@ -45,7 +58,7 @@ export function MovementList({
         <button
           type="button"
           onClick={onResetFilters}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-surface px-4 py-2 text-[13px] font-semibold text-text transition-colors hover:bg-panel"
+          className="motion-press mt-3 inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-surface px-4 py-2 text-[13px] font-semibold text-text hover:bg-panel"
         >
           Mostrar todos
         </button>
@@ -60,6 +73,7 @@ export function MovementList({
           key={movement.id}
           movement={movement}
           isEditing={editingId === movement.id}
+          isRecent={recentMovementId === movement.id}
           onEdit={onEdit}
           onDelete={onDelete}
         />

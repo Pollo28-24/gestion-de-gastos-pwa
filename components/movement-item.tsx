@@ -8,6 +8,7 @@ import type { Movement } from "@/lib/types";
 interface MovementItemProps {
   movement: Movement;
   isEditing: boolean;
+  isRecent?: boolean;
   onEdit: (movement: Movement) => void;
   onDelete: (id: string) => void;
 }
@@ -15,6 +16,7 @@ interface MovementItemProps {
 export function MovementItem({
   movement,
   isEditing,
+  isRecent = false,
   onEdit,
   onDelete,
 }: MovementItemProps) {
@@ -24,7 +26,8 @@ export function MovementItem({
   return (
     <li
       className={[
-        "flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+        "motion-glyph-parent flex flex-col gap-3 px-4 py-3.5 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+        isRecent ? "motion-item-in" : "",
         isEditing ? "bg-emerald-soft/45" : "hover:bg-panel/50",
       ].join(" ")}
     >
@@ -32,7 +35,7 @@ export function MovementItem({
         <span
           aria-hidden="true"
           className={[
-            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl sm:mt-0",
+            "motion-glyph-child mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl sm:mt-0",
             isIncome
               ? "bg-emerald-soft text-emerald-ink"
               : "bg-amber-soft text-amber-ink",
@@ -73,7 +76,7 @@ export function MovementItem({
             type="button"
             onClick={() => onEdit(movement)}
             aria-label={`Editar ${movement.concept}`}
-            className="inline-flex size-11 items-center justify-center rounded-xl text-muted transition-colors duration-150 hover:bg-panel hover:text-text active:scale-[0.96]"
+            className="motion-press inline-flex size-11 items-center justify-center rounded-xl text-muted hover:bg-panel hover:text-text"
           >
             <Pencil className="size-4" strokeWidth={2} aria-hidden="true" />
           </button>
@@ -82,7 +85,7 @@ export function MovementItem({
             type="button"
             onClick={() => onDelete(movement.id)}
             aria-label={`Eliminar ${movement.concept}`}
-            className="inline-flex size-11 items-center justify-center rounded-xl text-muted transition-colors duration-150 hover:bg-danger-soft hover:text-danger-ink active:scale-[0.96]"
+            className="motion-press inline-flex size-11 items-center justify-center rounded-xl text-muted hover:bg-danger-soft hover:text-danger-ink"
           >
             <Trash2 className="size-4" strokeWidth={2} aria-hidden="true" />
           </button>

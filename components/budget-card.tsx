@@ -84,7 +84,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
           <button
             type="button"
             onClick={openEditor}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-text transition-colors duration-150 hover:bg-panel active:scale-[0.98]"
+            className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-text hover:bg-panel"
           >
             <Pencil className="size-3.5" strokeWidth={2} aria-hidden="true" />
             <span>Editar límite</span>
@@ -93,7 +93,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
       </div>
 
       {editing ? (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-2.5" noValidate>
+        <form onSubmit={handleSubmit} className="motion-panel-in mt-4 space-y-2.5" noValidate>
           <label
             htmlFor="budget-limit-input"
             className="block text-[13px] font-semibold text-text"
@@ -119,7 +119,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-btn-emerald px-4 py-2 text-sm font-semibold text-btn-emerald-fg transition-colors duration-150 hover:bg-btn-emerald-hover active:scale-[0.98] sm:flex-none"
+                className="motion-press inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-btn-emerald px-4 py-2 text-sm font-semibold text-btn-emerald-fg hover:bg-btn-emerald-hover sm:flex-none"
               >
                 <Check className="size-4" strokeWidth={2.2} aria-hidden="true" />
                 <span>Guardar</span>
@@ -127,7 +127,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
               <button
                 type="button"
                 onClick={cancelEditor}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text transition-colors duration-150 hover:bg-panel active:scale-[0.98]"
+                className="motion-press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:bg-panel"
               >
                 <X className="size-4" strokeWidth={2} aria-hidden="true" />
                 <span>Cancelar</span>
@@ -146,7 +146,7 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
         <div className="flex items-center justify-between gap-2 text-[13px]">
           <span
             className={[
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold",
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold transition-colors duration-200",
               statusBadgeClass,
             ].join(" ")}
           >
@@ -173,8 +173,8 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
           className="relative h-3 w-full overflow-hidden rounded-full bg-panel"
         >
           <div
-            className={`h-full rounded-full transition-[width,background-color] duration-200 ease-out ${barClass}`}
-            style={{ width: `${summary.progressWidthPercent}%` }}
+            className={`motion-bar h-full w-full rounded-full ${barClass}`}
+            style={{ transform: `scaleX(${summary.progressWidthPercent / 100})` }}
           />
           <span
             aria-hidden="true"

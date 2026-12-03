@@ -121,7 +121,7 @@ export function InstallPrompt() {
         aria-label="Instalar aplicación"
         aria-expanded={hasNativePrompt ? undefined : showManualGuide}
         className={[
-          "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition-colors duration-150 active:scale-[0.98]",
+          "motion-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
           hasNativePrompt
             ? "border-btn-emerald bg-btn-emerald text-btn-emerald-fg hover:bg-btn-emerald-hover"
             : "border-line-strong bg-surface text-muted hover:bg-panel hover:text-text",
@@ -137,7 +137,7 @@ export function InstallPrompt() {
         <div
           role="dialog"
           aria-label="Instrucciones para instalar Gestión de Gastos"
-          className="fixed right-4 top-20 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-line-strong bg-surface p-4 text-sm text-text shadow-[0_18px_40px_-14px_rgba(15,23,42,0.28)]"
+          className="motion-curtain-in fixed right-4 top-20 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-emerald/35 bg-panel p-4 text-sm text-text"
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-sm font-bold text-text">

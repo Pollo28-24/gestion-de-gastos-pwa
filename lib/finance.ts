@@ -1,6 +1,8 @@
-import { getDefaultCategory, isCategoryMatchingType } from "@/lib/categories";
+import { getCategoryById, getDefaultCategory, isCategoryMatchingType } from "@/lib/categories";
 import type {
   BudgetAlertLevel,
+  CategoryBreakdownItem,
+  CategoryId,
   FinanceSummary,
   Movement,
   MovementDraft,
@@ -221,4 +223,60 @@ export function updateBudgetLimitInState(
       updatedAt: nowIso,
     },
   };
+}
+
+export function replaceMovementsInState(
+  state: PersistedAppState,
+  movements: Movement[],
+): PersistedAppState {
+  return {
+    ...state,
+    movements,
+  };
+}
+
+/**
+ * Agrupa los gastos por categoría ordenados de mayor a menor impacto.
+ */
+export function calculateCategoryBreakdown(
+  movements: readonly Movement[],
+  budgetLimitCents: number,
+): CategoryBreakdownItem[] {
+  const grouped = new Map<CategoryId, { totalCents: number; count: number }>();
+  let totalExpenseCents = 0;
+
+  for (const item of movements) {
+    if (item.type !== "expense") continue;
+    totalExpenseCents += item.amountCents;
+    const prev = grouped.get(item.category);
+    if (prev) {
+      prev.totalCents += item.amountCents;
+      prev.count += 1;
+    } else {
+      grouped.set(item.category, { totalCents: item.amountCents, count: 1 });
+    }
+  }
+
+  if (totalExpenseCents === 0) return [];
+
+  const safeLimit = budgetLimitCents > 0 ? budgetLimitCents : 0;
+  const rows: CategoryBreakdownItem[] = [];
+
+  for (const [categoryId, stats] of grouped.entries()) {
+    rows.push({
+      categoryId,
+      label: getCategoryById(categoryId).label,
+      totalCents: stats.totalCents,
+      count: stats.count,
+      percentageOfExpenses: (stats.totalCents * 100) / totalExpenseCents,
+      percentageOfBudget: safeLimit > 0 ? (stats.totalCents * 100) / safeLimit : 0,
+    });
+  }
+
+  rows.sort((a, b) => {
+    if (b.totalCents !== a.totalCents) return b.totalCents - a.totalCents;
+    return a.label.localeCompare(b.label, "es");
+  });
+
+  return rows;
 }

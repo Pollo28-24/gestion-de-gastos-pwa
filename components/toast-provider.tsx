@@ -306,7 +306,7 @@ function ToastCard({
               toast.action?.onClick();
             }}
             className={[
-              "inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-[13px] font-semibold transition-colors duration-150 active:scale-[0.98]",
+              "motion-press inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-[13px] font-semibold",
               styles.action,
             ].join(" ")}
           >
@@ -318,7 +318,7 @@ function ToastCard({
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Cerrar notificación"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted transition-colors duration-150 hover:bg-panel hover:text-text active:scale-[0.96]"
+          className="motion-press inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-panel hover:text-text"
         >
           <X className="size-4" strokeWidth={2} aria-hidden="true" />
         </button>

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   addMovementToState,
+  calculateCategoryBreakdown,
   calculateFinanceSummary,
   evaluateThresholdNotification,
   removeMovementFromState,
+  replaceMovementsInState,
   restoreMovementInState,
   updateBudgetLimitInState,
   updateMovementInState,
@@ -240,5 +242,61 @@ describe("finance.evaluateThresholdNotification (deduplicación 80% / 100%)", ()
       triggeredThreshold: null,
       nextNotifiedThreshold: null,
     });
+  });
+
+  it("calcula el desglose de gastos por categoría ordenado descendente", () => {
+    const items = [
+      {
+        id: "1",
+        concept: "Beca",
+        amountCents: 100_000,
+        type: "income" as const,
+        category: "beca" as const,
+        createdAt: "x",
+        updatedAt: "x",
+      },
+      {
+        id: "2",
+        concept: "Desayuno",
+        amountCents: 15_000,
+        type: "expense" as const,
+        category: "alimentos" as const,
+        createdAt: "x",
+        updatedAt: "x",
+      },
+      {
+        id: "3",
+        concept: "Camión",
+        amountCents: 5_000,
+        type: "expense" as const,
+        category: "transporte" as const,
+        createdAt: "x",
+        updatedAt: "x",
+      },
+      {
+        id: "4",
+        concept: "Cena",
+        amountCents: 25_000,
+        type: "expense" as const,
+        category: "alimentos" as const,
+        createdAt: "x",
+        updatedAt: "x",
+      },
+    ];
+
+    const breakdown = calculateCategoryBreakdown(items, 200_000);
+    expect(breakdown).toHaveLength(2);
+    expect(breakdown[0]?.categoryId).toBe("alimentos");
+    expect(breakdown[0]?.totalCents).toBe(40_000);
+    expect(breakdown[0]?.count).toBe(2);
+    expect(Math.round(breakdown[0]?.percentageOfExpenses ?? 0)).toBe(89);
+    expect(breakdown[1]?.categoryId).toBe("transporte");
+    expect(breakdown[1]?.totalCents).toBe(5_000);
+
+    const cleared = replaceMovementsInState(
+      { ...DEFAULT_APP_STATE, movements: items },
+      [],
+    );
+    expect(cleared.movements).toEqual([]);
   });
 });

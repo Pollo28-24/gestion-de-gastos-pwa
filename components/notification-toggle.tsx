@@ -99,7 +99,7 @@ export function NotificationToggle({
       aria-pressed={isActive}
       aria-label={label}
       className={[
-        "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition-colors duration-150 active:scale-[0.98]",
+        "motion-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
         styleClass,
       ].join(" ")}
     >

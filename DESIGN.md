@@ -54,7 +54,7 @@ description: Sistema visual en modo Operate (claro y oscuro automático según p
 
 ## Typography
 
-- **UI / Display Font:** `Plus Jakarta Sans` (`next/font/google`, pesos `500`, `600`, `700`) — legibilidad limpia en números y etiquetas operativas.
+- **UI / Display Font:** `Plus Jakarta Sans` (`@fontsource-variable/plus-jakarta-sans` WOFF2 local vía `next/font/local`, pesos `400–800`) — render 100% offline sin depender de descargas externas en build o runtime.
 - **Mono / Cifras auxiliares:** `tabular-nums` en montos, porcentajes y fechas.
 - **Escala fija:**
   - Saldo protagonista: `1.875rem`–`2.25rem` (`700`, `tracking-tight`, `tabular-nums`)
@@ -65,14 +65,19 @@ description: Sistema visual en modo Operate (claro y oscuro automático según p
 ## Layout & Touch Ergonomics
 
 - Contenedor centrado `max-w-3xl` (`768px`) con padding `px-4 sm:px-6`.
-- Todos los botones, enlaces, chips y acciones de fila mantienen altura táctil mínima `min-h-11` (`44px`).
+- Todos los botones, enlaces, chips rápidos y acciones de fila mantienen tamaño táctil mínimo `44×44px` (`min-h-11`, `min-w-11`).
 - Flujo vertical de lectura:
   1. Cabecera fija (`ConnectionBadge`, `NotificationToggle`, `InstallPrompt`).
-  2. Resumen financiero (`Saldo Disponible` + `Presupuesto`, `Ingresos`, `Egresos` + barra de consumo con marcadores `80%` y `100%`).
-  3. Captura rápida de movimiento (crear o editar inline sin cambiar de página).
-  4. Historial de movimientos con filtros y edición/eliminación directa.
+  2. Título + guía interactiva (`QuickGuideToggle` / `QuickGuidePanel` flotante anclado sin CLS) y resumen financiero (`Saldo Disponible` + `Presupuesto`, `Ingresos`, `Egresos`).
+  3. Presupuesto límite (barra GPU `scaleX` con marcadores `80%` y `100%`) + desglose interactivo de gastos por categoría (`CategoryBreakdown`).
+  4. Captura rápida de movimiento (`MovementForm` con chips de monto rápido `$50/$100/$200/$500`, crear o editar inline).
+  5. Historial de movimientos con filtros por tipo, categoría y búsqueda + bloque offline de exportación/respaldo CSV y JSON (`DataTools`).
 
 ## Feedback & Motion
 
-- **Toasts (`3000 ms` exactos):** esquina inferior derecha en escritorio (`sm:bottom-6 sm:right-6`) y ancho completo inferior en móvil, `aria-live="polite"`, `pointer-events-none` en contenedor, `pointer-events-auto` en tarjeta, botón **Deshacer** cuando se elimina un movimiento y pausa al hover/focus.
-- **Transiciones:** `150ms–200ms` para feedback de estado; bajo `prefers-reduced-motion: reduce`, se eliminan desplazamientos manteniendo cambios de color, foco y visibilidad intactos.
+- **Modo Operate / Tesis de movimiento:** cada transición confirma acción, jerarquía o estado en `110ms–320ms` usando únicamente propiedades compuestas en GPU (`transform`, `opacity`, `clip-path`, `color`, `background-color`, `border-color`), sin animar geometrías de flujo (`width`, `height`, `top`, `left`) ni generar desplazamiento de layout.
+- **Momento focal:** las barras de progreso (`BudgetCard` y `CategoryBreakdown`) animan mediante `transform: scaleX(...)` con `origin-left` en `320ms cubic-bezier(0.16, 1, 0.3, 1)`, mientras paneles flotantes (`QuickGuidePanel`, `InstallPrompt`) usan revelación por cortina sólida `.motion-curtain-in` (`clip-path: inset(...)` + `translateY(-4px)` en `210ms`) para evitar sangrado visual sobre cifras subyacentes.
+- **Continuidad de lista sin replay:** únicamente elementos recién creados o restaurados animan con `.motion-item-in` (`220ms cubic-bezier(0.16, 1, 0.3, 1)`).
+- **Hover seguro y micro-interacción:** el área interactiva nunca huye bajo el puntero (`.motion-glyph-parent:hover .motion-glyph-child` solo desplaza el icono interno bajo `@media (hover: hover) and (pointer: fine)`), y `.motion-press` responde con `scale(0.985)` en `110ms`.
+- **Toasts (`3000 ms` exactos):** esquina inferior derecha en escritorio (`sm:bottom-6 sm:right-6`) y ancho completo inferior en móvil (`200ms` entrada / `160ms` salida), `aria-live="polite"`, botón **Deshacer** al eliminar movimiento o vaciar historial, y pausa al hover/focus.
+- **`prefers-reduced-motion: reduce`:** elimina desplazamientos espaciales (`translateY`, `scale`) y desactiva la cortina espacial `.motion-curtain-in` (aparición opaca inmediata para evitar transparencias sobre cifras subyacentes), conservando transiciones de color/opacidad en controles y notificaciones (`120ms–150ms`) para confirmar el estado.

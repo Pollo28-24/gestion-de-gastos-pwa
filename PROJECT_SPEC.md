@@ -409,9 +409,10 @@ export interface FinanceSummary {
 - [x] **4.2** Pasar auditoría `impeccable audit` (accesibilidad, contraste, touch targets `>= 44px`, overflow en `320px`/`390px`) y `harden` (textos largos, montos extremos, permisos denegados).
 - [x] **4.3** Ejecutar Lighthouse sobre build de producción (`npm run start`) verificando categorías PWA/Instalabilidad, Performance, Accessibility y Best Practices.
 
-### Fase 5: Despliegue en Vercel y verificación final
-- [ ] **5.1** Conectar/subir repositorio o desplegar con Vercel (`vercel --prod` o integración Git) bajo dominio HTTPS activo *(configuración `vercel.json`, `.vercelignore` y `next.config.ts` lista; pendiente remoto GitHub / sesión Vercel del usuario)*.
-- [x] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre el build de producción (`next start` local + Chrome CDP offline + servidor apagado; pendiente solo repetir verificación final sobre la URL pública HTTPS tras el paso 5.1).
+### Fase 5: Despliegue y verificación final
+- [x] **5.0 (Plus UX, Analítica y Animaciones):** Incorporar guía interactiva `Cómo usar` sin CLS ni ghost card (`QuickGuidePanel` con `clip-path` y `reduced-motion`), desglose interactivo de gastos por categoría (`CategoryBreakdown`), filtro por categoría + resumen neto filtrado, chips rápidos de monto (`$50/$100/$200/$500`), carga de datos de ejemplo, y exportación/respaldo CSV y JSON 100% offline (`DataTools`) con auditoría `impeccable motion-capture` (`disposition: ship`) y 19 pruebas Vitest aprobadas.
+- [ ] **5.1** Publicar código en GitHub, desplegar en Railway (HTTPS activo) y dejar listo para importación en Vercel (`vercel.json`, `.vercelignore` y `next.config.ts`).
+- [x] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre el build de producción (`next start` local + Chrome CDP offline + servidor apagado; pendiente solo verificar los endpoints HTTPS públicos tras el paso 5.1).
 
 ---
 

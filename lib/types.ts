@@ -80,3 +80,14 @@ export interface FinanceSummary {
 }
 
 export type MovementFilterType = "all" | MovementType;
+
+export type MovementFilterCategory = "all" | CategoryId;
+
+export interface CategoryBreakdownItem {
+  categoryId: CategoryId;
+  label: string;
+  totalCents: number;
+  count: number;
+  percentageOfExpenses: number;
+  percentageOfBudget: number;
+}
