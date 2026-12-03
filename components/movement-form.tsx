@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import {
   getCategoriesByType,
+  getCategoryById,
   getDefaultCategory,
   isCategoryMatchingType,
 } from "@/lib/categories";
@@ -14,12 +15,18 @@ interface MovementFormProps {
   editingMovement: Movement | null;
   onSave: (draft: MovementDraft, editingId: string | null) => void;
   onCancelEdit: () => void;
+  onDraftPreviewChange?: (draft: { type: MovementType; amountCents: number | null }) => void;
 }
+
+const EXPENSE_CONCEPT_CHIPS = ["Almuerzo", "Pasaje", "Copias", "Materiales"] as const;
+const INCOME_CONCEPT_CHIPS = ["Beca semanal", "Mesada", "Venta", "Honorarios"] as const;
+const QUICK_AMOUNTS = [50, 100, 200, 500] as const;
 
 export function MovementForm({
   editingMovement,
   onSave,
   onCancelEdit,
+  onDraftPreviewChange,
 }: MovementFormProps) {
   const [type, setType] = useState<MovementType>(() => editingMovement?.type ?? "expense");
   const [concept, setConcept] = useState(() => editingMovement?.concept ?? "");
@@ -32,12 +39,28 @@ export function MovementForm({
   const [errors, setErrors] = useState<{ concept?: string; amount?: string }>({});
 
   const categories = getCategoriesByType(type);
+  const selectedCategoryInfo = getCategoryById(category);
+  const conceptChips = type === "expense" ? EXPENSE_CONCEPT_CHIPS : INCOME_CONCEPT_CHIPS;
+
+  const emitPreview = (nextType: MovementType, nextRawAmount: string) => {
+    onDraftPreviewChange?.({
+      type: nextType,
+      amountCents: parseAmountToCents(nextRawAmount),
+    });
+  };
 
   const handleTypeChange = (nextType: MovementType) => {
     setType(nextType);
     if (!isCategoryMatchingType(category, nextType)) {
       setCategory(getDefaultCategory(nextType));
     }
+    emitPreview(nextType, rawAmount);
+  };
+
+  const handleAmountChange = (nextRaw: string) => {
+    setRawAmount(nextRaw);
+    if (errors.amount) setErrors((prev) => ({ ...prev, amount: undefined }));
+    emitPreview(type, nextRaw);
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -73,11 +96,11 @@ export function MovementForm({
       setConcept("");
       setRawAmount("");
       setErrors({});
+      emitPreview(type, "");
     }
   };
 
   const isEditing = Boolean(editingMovement);
-  const quickAmounts = [50, 100, 200, 500] as const;
 
   return (
     <section
@@ -95,7 +118,7 @@ export function MovementForm({
             className="motion-press inline-flex min-h-11 items-center gap-1 rounded-xl border border-line-strong px-3 py-1.5 text-[13px] font-semibold text-muted hover:bg-panel hover:text-text"
           >
             <X className="size-4" strokeWidth={2} aria-hidden="true" />
-            <span>Cancelar</span>
+            <span>Cancelar edición</span>
           </button>
         ) : null}
       </div>
@@ -161,6 +184,22 @@ export function MovementForm({
                 {errors.concept}
               </p>
             ) : null}
+
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Sugerencias de concepto">
+              {conceptChips.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => {
+                    setConcept(chip);
+                    if (errors.concept) setErrors((prev) => ({ ...prev, concept: undefined }));
+                  }}
+                  className="motion-press inline-flex min-h-11 items-center rounded-xl border border-line bg-panel/70 px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-panel hover:text-text"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -175,10 +214,7 @@ export function MovementForm({
               type="text"
               inputMode="decimal"
               value={rawAmount}
-              onChange={(e) => {
-                setRawAmount(e.target.value);
-                if (errors.amount) setErrors((prev) => ({ ...prev, amount: undefined }));
-              }}
+              onChange={(e) => handleAmountChange(e.target.value)}
               placeholder="0.00"
               aria-invalid={errors.amount ? "true" : undefined}
               aria-describedby={errors.amount ? "movement-amount-error" : undefined}
@@ -189,16 +225,13 @@ export function MovementForm({
                 {errors.amount}
               </p>
             ) : null}
-            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Montos rápidos">
-              {quickAmounts.map((preset) => (
+            <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label="Montos rápidos">
+              {QUICK_AMOUNTS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => {
-                    setRawAmount(String(preset));
-                    if (errors.amount) setErrors((prev) => ({ ...prev, amount: undefined }));
-                  }}
-                  className="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong bg-panel/70 px-3 py-1.5 text-[13px] font-semibold text-text tabular-nums hover:bg-panel"
+                  onClick={() => handleAmountChange(String(preset))}
+                  className="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong bg-panel/70 px-2 py-1.5 text-[13px] font-semibold text-text tabular-nums hover:bg-panel"
                 >
                   ${preset}
                 </button>
@@ -225,6 +258,9 @@ export function MovementForm({
                 </option>
               ))}
             </select>
+            <p className="mt-2 text-[13px] text-muted">
+              {selectedCategoryInfo.description}
+            </p>
           </div>
         </div>
 

@@ -8,9 +8,21 @@ import type { FinanceSummary } from "@/lib/types";
 interface BudgetCardProps {
   summary: FinanceSummary;
   onUpdateBudget: (limitCents: number) => void;
+  showQuickPresets?: boolean;
 }
 
-export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
+const BUDGET_PRESETS = [
+  { label: "$1,000", cents: 100_000 },
+  { label: "$2,000", cents: 200_000 },
+  { label: "$3,500", cents: 350_000 },
+  { label: "$5,000", cents: 500_000 },
+] as const;
+
+export function BudgetCard({
+  summary,
+  onUpdateBudget,
+  showQuickPresets = false,
+}: BudgetCardProps) {
   const [editing, setEditing] = useState(false);
   const [rawLimit, setRawLimit] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -189,6 +201,33 @@ export function BudgetCard({ summary, onUpdateBudget }: BudgetCardProps) {
           <span>100%</span>
         </div>
       </div>
+
+      {showQuickPresets ? (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="text-[13px] font-semibold text-muted">Atajos de límite mensual</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {BUDGET_PRESETS.map((preset) => {
+              const isCurrent = summary.budgetLimitCents === preset.cents;
+              return (
+                <button
+                  key={preset.cents}
+                  type="button"
+                  onClick={() => onUpdateBudget(preset.cents)}
+                  aria-pressed={isCurrent}
+                  className={[
+                    "motion-press inline-flex min-h-11 items-center rounded-xl border px-3.5 py-2 text-[13px] font-semibold tabular-nums",
+                    isCurrent
+                      ? "border-emerald bg-emerald-soft text-emerald-ink"
+                      : "border-line-strong bg-surface text-text hover:bg-panel",
+                  ].join(" ")}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

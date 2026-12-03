@@ -16,7 +16,11 @@ function getOnlineSnapshot(): boolean {
   return typeof navigator !== "undefined" ? navigator.onLine : true;
 }
 
-export function ConnectionBadge() {
+interface ConnectionBadgeProps {
+  fullWidth?: boolean;
+}
+
+export function ConnectionBadge({ fullWidth = false }: ConnectionBadgeProps = {}) {
   const isOnline = useSyncExternalStore(
     subscribeOnline,
     getOnlineSnapshot,
@@ -31,6 +35,7 @@ export function ConnectionBadge() {
       data-online={isOnline ? "true" : "false"}
       className={[
         "inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-semibold transition-colors duration-150 sm:px-3",
+        fullWidth ? "w-full justify-start" : "",
         isOnline
           ? "border-emerald/25 bg-emerald-soft text-emerald-ink"
           : "border-amber/40 bg-amber-soft text-amber-ink",

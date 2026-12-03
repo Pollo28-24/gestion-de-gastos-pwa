@@ -1,20 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowLeft, Plus } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
 import { BudgetCard } from "@/components/budget-card";
 import { CategoryBreakdown } from "@/components/category-breakdown";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ConnectionBadge } from "@/components/connection-badge";
 import { DataTools } from "@/components/data-tools";
-import { Header } from "@/components/header";
 import { InstallPrompt } from "@/components/install-prompt";
 import { MovementFilters } from "@/components/movement-filters";
 import { MovementForm } from "@/components/movement-form";
+import { MovementImpactPreview } from "@/components/movement-impact-preview";
 import { MovementList } from "@/components/movement-list";
 import {
   NotificationToggle,
   notifyPermissionStatusChange,
+  useNotificationPermission,
 } from "@/components/notification-toggle";
+import { NotificationsPanel } from "@/components/notifications-panel";
 import { QuickGuidePanel, QuickGuideToggle } from "@/components/quick-guide";
+import { SummaryInsights } from "@/components/summary-insights";
 import { SummaryMetrics } from "@/components/summary-metrics";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "@/components/toast-provider";
 import {
@@ -28,21 +34,27 @@ import {
   addMovementToState,
   calculateCategoryBreakdown,
   calculateFinanceSummary,
+  calculatePeriodInsights,
   evaluateThresholdNotification,
+  projectMovementImpact,
   removeMovementFromState,
   replaceMovementsInState,
   restoreMovementInState,
+  sortMovements,
   updateBudgetLimitInState,
   updateMovementInState,
 } from "@/lib/finance";
 import { formatCurrency } from "@/lib/format";
 import {
   dispatchBudgetAlertViaServiceWorker,
+  dispatchTestAlertViaServiceWorker,
   getNotificationPermissionStatus,
   isNotificationSupported,
   requestBudgetPermission,
 } from "@/lib/notifications";
 import {
+  DEFAULT_APP_STATE,
+  DEFAULT_BUDGET_LIMIT_CENTS,
   generateMovementId,
   getServerStorageSnapshot,
   getStorageSnapshot,
@@ -50,13 +62,26 @@ import {
   writeStorageState,
 } from "@/lib/storage";
 import type {
+  AppSection,
   FinanceSummary,
   Movement,
   MovementDraft,
   MovementFilterCategory,
   MovementFilterType,
+  MovementSortOrder,
+  MovementType,
   PersistedAppState,
 } from "@/lib/types";
+
+type ConfirmActionState =
+  | { kind: "clear-history"; count: number }
+  | { kind: "reset-app"; count: number }
+  | {
+      kind: "import-overwrite";
+      nextState: PersistedAppState;
+      importedMovements: number;
+      currentCount: number;
+    };
 
 function normalizeSearch(value: string): string {
   return value
@@ -85,20 +110,36 @@ export function ExpenseTrackerApp() {
     getServerStorageSnapshot,
   );
   const { showToast } = useToast();
+  const { permission } = useNotificationPermission();
 
+  const [activeSection, setActiveSection] = useState<AppSection>("resumen");
   const [showGuide, setShowGuide] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [recentMovementId, setRecentMovementId] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<MovementFilterType>("all");
   const [filterCategory, setFilterCategory] = useState<MovementFilterCategory>("all");
+  const [sortOrder, setSortOrder] = useState<MovementSortOrder>("recent");
   const [searchQuery, setSearchQuery] = useState("");
-  const formSectionRef = useRef<HTMLDivElement>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmActionState | null>(null);
+  const [draftPreview, setDraftPreview] = useState<{
+    type: MovementType;
+    amountCents: number | null;
+  }>({ type: "expense", amountCents: null });
+
   const recentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (recentTimerRef.current) clearTimeout(recentTimerRef.current);
     };
+  }, []);
+
+  const navigateToSection = useCallback((section: AppSection) => {
+    setActiveSection(section);
+    setShowGuide(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, []);
 
   const markRecentMovement = useCallback((id: string) => {
@@ -114,6 +155,11 @@ export function ExpenseTrackerApp() {
     [state.movements, state.budget.limitCents],
   );
 
+  const insights = useMemo(
+    () => calculatePeriodInsights(state.movements, state.budget.limitCents),
+    [state.movements, state.budget.limitCents],
+  );
+
   const categoryBreakdown = useMemo(
     () => calculateCategoryBreakdown(state.movements, state.budget.limitCents),
     [state.movements, state.budget.limitCents],
@@ -122,6 +168,20 @@ export function ExpenseTrackerApp() {
   const editingMovement = useMemo(
     () => state.movements.find((item) => item.id === editingId) ?? null,
     [state.movements, editingId],
+  );
+
+  const impactProjection = useMemo(
+    () =>
+      projectMovementImpact(
+        state.movements,
+        state.budget.limitCents,
+        editingMovement && draftPreview.amountCents === null
+          ? editingMovement.type
+          : draftPreview.type,
+        draftPreview.amountCents ?? 0,
+        editingMovement?.id ?? null,
+      ),
+    [state.movements, state.budget.limitCents, draftPreview, editingMovement],
   );
 
   const counts = useMemo(() => {
@@ -140,14 +200,15 @@ export function ExpenseTrackerApp() {
 
   const filteredMovements = useMemo(() => {
     const query = normalizeSearch(searchQuery);
-    return state.movements.filter((item) => {
+    const filtered = state.movements.filter((item) => {
       if (filterType !== "all" && item.type !== filterType) return false;
       if (filterCategory !== "all" && item.category !== filterCategory) return false;
       if (!query) return true;
       const categoryLabel = getCategoryById(item.category).label;
       return normalizeSearch(`${item.concept} ${categoryLabel}`).includes(query);
     });
-  }, [state.movements, filterType, filterCategory, searchQuery]);
+    return sortMovements(filtered, sortOrder);
+  }, [state.movements, filterType, filterCategory, sortOrder, searchQuery]);
 
   const filteredNetCents = useMemo(() => {
     let net = 0;
@@ -211,11 +272,14 @@ export function ExpenseTrackerApp() {
         : addMovementToState(current, draft, nextId, nowIso);
 
       const nextSummary = persistAndEvaluateAlerts(nextState);
+      markRecentMovement(nextId);
 
       if (targetId) {
         setEditingId(null);
+        setDraftPreview({ type: "expense", amountCents: null });
+        navigateToSection("movimientos");
       } else {
-        markRecentMovement(nextId);
+        setDraftPreview({ type: draft.type, amountCents: null });
       }
 
       if (draft.type === "income") {
@@ -239,7 +303,7 @@ export function ExpenseTrackerApp() {
         });
       }
     },
-    [markRecentMovement, persistAndEvaluateAlerts, showToast],
+    [markRecentMovement, navigateToSection, persistAndEvaluateAlerts, showToast],
   );
 
   const handleDeleteMovement = useCallback(
@@ -311,15 +375,15 @@ export function ExpenseTrackerApp() {
       return;
     }
 
-    let permission = getNotificationPermissionStatus();
-    if (permission === "default") {
-      permission = await requestBudgetPermission();
+    let nextPermission = getNotificationPermissionStatus();
+    if (nextPermission === "default") {
+      nextPermission = await requestBudgetPermission();
       notifyPermissionStatusChange();
     }
 
     const current = getStorageSnapshot();
 
-    if (permission === "denied") {
+    if (nextPermission === "denied") {
       writeStorageState({
         ...current,
         notifications: { enabled: false, lastNotifiedThreshold: null },
@@ -334,7 +398,7 @@ export function ExpenseTrackerApp() {
       return;
     }
 
-    if (permission !== "granted") {
+    if (nextPermission !== "granted") {
       showToast({
         tone: "warning",
         durationMs: DEFAULT_TOAST_DURATION_MS,
@@ -379,10 +443,41 @@ export function ExpenseTrackerApp() {
     }
   }, [persistAndEvaluateAlerts, showToast]);
 
-  const handleStartEdit = useCallback((movement: Movement) => {
-    setEditingId(movement.id);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, []);
+  const handleSendTestAlert = useCallback(async () => {
+    const result = await dispatchTestAlertViaServiceWorker(summary);
+    if (result.dispatched) {
+      showToast({
+        tone: "success",
+        durationMs: DEFAULT_TOAST_DURATION_MS,
+        dedupeKey: "alerts:test",
+        title: "Notificación de prueba enviada",
+        description: "Revisa el centro de notificaciones de tu dispositivo.",
+      });
+    } else {
+      showToast({
+        tone: "warning",
+        durationMs: DEFAULT_TOAST_DURATION_MS,
+        dedupeKey: "alerts:test",
+        title: "Service Worker aún inactivo",
+        description: "La notificación nativa requiere el build de producción activo.",
+      });
+    }
+  }, [showToast, summary]);
+
+  const handleStartEdit = useCallback(
+    (movement: Movement) => {
+      setEditingId(movement.id);
+      setDraftPreview({ type: movement.type, amountCents: movement.amountCents });
+      navigateToSection("registrar");
+    },
+    [navigateToSection],
+  );
+
+  const handleCancelEdit = useCallback(() => {
+    setEditingId(null);
+    setDraftPreview({ type: "expense", amountCents: null });
+    navigateToSection("movimientos");
+  }, [navigateToSection]);
 
   const handleFilterTypeChange = useCallback(
     (nextType: MovementFilterType) => {
@@ -398,16 +493,21 @@ export function ExpenseTrackerApp() {
     [filterCategory],
   );
 
-  const handleSelectBreakdownCategory = useCallback((category: MovementFilterCategory) => {
-    setFilterCategory(category);
-    if (category !== "all") {
-      setFilterType("expense");
-    }
-  }, []);
+  const handleSelectBreakdownCategory = useCallback(
+    (category: MovementFilterCategory) => {
+      setFilterCategory(category);
+      if (category !== "all") {
+        setFilterType("expense");
+        navigateToSection("movimientos");
+      }
+    },
+    [navigateToSection],
+  );
 
   const handleResetFilters = useCallback(() => {
     setFilterType("all");
     setFilterCategory("all");
+    setSortOrder("recent");
     setSearchQuery("");
   }, []);
 
@@ -427,7 +527,7 @@ export function ExpenseTrackerApp() {
       durationMs: DEFAULT_TOAST_DURATION_MS,
       dedupeKey: "sample:load",
       title: "Movimientos de ejemplo cargados",
-      description: "Ya puedes editarlos, eliminarlos o probar las alertas.",
+      description: "Ya puedes explorar categorías, filtros y editar libremente.",
     });
   }, [markRecentMovement, persistAndEvaluateAlerts, showToast]);
 
@@ -465,6 +565,22 @@ export function ExpenseTrackerApp() {
     });
   }, [showToast]);
 
+  const applyImportedState = useCallback(
+    (nextState: PersistedAppState, importedMovements: number) => {
+      persistAndEvaluateAlerts(nextState);
+      setEditingId(null);
+      handleResetFilters();
+      showToast({
+        tone: "success",
+        durationMs: DEFAULT_TOAST_DURATION_MS,
+        dedupeKey: "import:json",
+        title: "Respaldo restaurado",
+        description: `${importedMovements} movimientos cargados en este dispositivo.`,
+      });
+    },
+    [handleResetFilters, persistAndEvaluateAlerts, showToast],
+  );
+
   const handleImportJsonFile = useCallback(
     async (file: File) => {
       const current = getStorageSnapshot();
@@ -482,19 +598,21 @@ export function ExpenseTrackerApp() {
           return;
         }
 
-        persistAndEvaluateAlerts(result.state);
-        setEditingId(null);
-        setFilterType("all");
-        setFilterCategory("all");
-        setSearchQuery("");
+        const hasExistingData =
+          current.movements.length > 0 ||
+          current.budget.limitCents !== DEFAULT_BUDGET_LIMIT_CENTS;
 
-        showToast({
-          tone: "success",
-          durationMs: DEFAULT_TOAST_DURATION_MS,
-          dedupeKey: "import:json",
-          title: "Respaldo restaurado",
-          description: `${result.importedMovements} movimientos cargados en este dispositivo.`,
-        });
+        if (hasExistingData) {
+          setConfirmState({
+            kind: "import-overwrite",
+            nextState: result.state,
+            importedMovements: result.importedMovements,
+            currentCount: current.movements.length,
+          });
+          return;
+        }
+
+        applyImportedState(result.state, result.importedMovements);
       } catch {
         showToast({
           tone: "danger",
@@ -505,10 +623,10 @@ export function ExpenseTrackerApp() {
         });
       }
     },
-    [persistAndEvaluateAlerts, showToast],
+    [applyImportedState, showToast],
   );
 
-  const handleClearMovements = useCallback(() => {
+  const executeClearMovements = useCallback(() => {
     const current = getStorageSnapshot();
     if (current.movements.length === 0) return;
 
@@ -543,67 +661,224 @@ export function ExpenseTrackerApp() {
     });
   }, [persistAndEvaluateAlerts, showToast]);
 
+  const executeResetApp = useCallback(() => {
+    writeStorageState({
+      ...DEFAULT_APP_STATE,
+      budget: {
+        ...DEFAULT_APP_STATE.budget,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+    setEditingId(null);
+    setDraftPreview({ type: "expense", amountCents: null });
+    handleResetFilters();
+
+    showToast({
+      tone: "warning",
+      durationMs: DEFAULT_TOAST_DURATION_MS,
+      dedupeKey: "app:reset",
+      title: "Aplicación restablecida",
+      description: "Presupuesto en $2,000.00 MXN e historial vacío.",
+    });
+  }, [handleResetFilters, showToast]);
+
+  const handleConfirmDialogAccept = useCallback(() => {
+    if (!confirmState) return;
+    const currentAction = confirmState;
+    setConfirmState(null);
+
+    if (currentAction.kind === "clear-history") {
+      executeClearMovements();
+    } else if (currentAction.kind === "reset-app") {
+      executeResetApp();
+    } else if (currentAction.kind === "import-overwrite") {
+      applyImportedState(currentAction.nextState, currentAction.importedMovements);
+    }
+  }, [applyImportedState, confirmState, executeClearMovements, executeResetApp]);
+
+  const confirmCopy = useMemo(() => {
+    if (!confirmState) return null;
+    if (confirmState.kind === "clear-history") {
+      return {
+        title: "¿Vaciar todo el historial?",
+        description: `Se retirarán ${confirmState.count} movimientos guardados en este dispositivo. Tu presupuesto límite (${formatCurrency(summary.budgetLimitCents)}) se mantendrá intacto.`,
+        confirmLabel: "Sí, vaciar historial",
+        tone: "danger" as const,
+      };
+    }
+    if (confirmState.kind === "reset-app") {
+      return {
+        title: "¿Restablecer toda la aplicación?",
+        description: `Se eliminarán ${confirmState.count} movimientos, se restaurará el presupuesto inicial de $2,000.00 MXN y se pausarán las alertas. Esta acción no se puede deshacer.`,
+        confirmLabel: "Sí, restablecer todo",
+        tone: "danger" as const,
+      };
+    }
+    return {
+      title: "¿Reemplazar datos actuales con el respaldo?",
+      description: `Actualmente tienes ${confirmState.currentCount} movimientos registrados. Al importar el respaldo JSON se reemplazarán por ${confirmState.importedMovements} movimientos y el presupuesto del archivo.`,
+      confirmLabel: "Sí, importar y reemplazar",
+      tone: "emerald" as const,
+    };
+  }, [confirmState, summary.budgetLimitCents]);
+
   return (
-    <>
-      <Header
-        actions={
-          <>
-            <ConnectionBadge />
-            <NotificationToggle
-              alertsEnabled={state.notifications.enabled}
-              onActivateClick={handleActivateAlerts}
-            />
-            <InstallPrompt />
-          </>
-        }
-      />
+    <AppShell
+      activeSection={activeSection}
+      onSelectSection={navigateToSection}
+      movementCount={state.movements.length}
+      isEditingMovement={Boolean(editingMovement)}
+      summary={summary}
+      headerActions={
+        <>
+          <ConnectionBadge />
+          <NotificationToggle
+            alertsEnabled={state.notifications.enabled}
+            onActivateClick={handleActivateAlerts}
+          />
+          <InstallPrompt />
+        </>
+      }
+    >
+      {activeSection === "resumen" ? (
+        <div className="space-y-5">
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-text">
+                Resumen financiero
+              </h1>
+              <p className="text-sm text-muted">
+                Gestión de Gastos · Cartera personal offline
+              </p>
+            </div>
 
-      <main
-        id="contenido-principal"
-        className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8"
-      >
-        <div className="relative flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-text">
-              Gestión de Gastos
-            </h1>
-            <p className="text-sm text-muted">Cartera personal offline</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <QuickGuideToggle
+                open={showGuide}
+                onToggle={() => setShowGuide((prev) => !prev)}
+              />
+              <button
+                type="button"
+                onClick={() => navigateToSection("registrar")}
+                data-testid="quick-new-movement-button"
+                className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-btn-emerald px-4 py-2 text-[13px] font-semibold text-btn-emerald-fg hover:bg-btn-emerald-hover"
+              >
+                <Plus className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                <span>Nuevo movimiento</span>
+              </button>
+            </div>
+
+            {showGuide ? (
+              <QuickGuidePanel
+                hasMovements={state.movements.length > 0}
+                onClose={() => setShowGuide(false)}
+                onLoadSample={handleLoadSampleMovements}
+              />
+            ) : null}
           </div>
-          <QuickGuideToggle
-            open={showGuide}
-            onToggle={() => setShowGuide((prev) => !prev)}
-          />
-          {showGuide ? (
-            <QuickGuidePanel
-              hasMovements={state.movements.length > 0}
-              onClose={() => setShowGuide(false)}
-              onLoadSample={handleLoadSampleMovements}
-            />
-          ) : null}
+
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+            <div className="space-y-5 xl:col-span-7">
+              <SummaryMetrics summary={summary} />
+              <BudgetCard summary={summary} onUpdateBudget={handleUpdateBudget} />
+              <SummaryInsights
+                insights={insights}
+                recentMovements={state.movements.slice(0, 5)}
+                onGoToRegister={() => navigateToSection("registrar")}
+                onGoToHistory={() => navigateToSection("movimientos")}
+                onLoadSample={handleLoadSampleMovements}
+              />
+            </div>
+
+            <div className="space-y-5 xl:col-span-5">
+              <CategoryBreakdown
+                items={categoryBreakdown}
+                activeCategory={filterCategory}
+                onSelectCategory={handleSelectBreakdownCategory}
+              />
+
+              {categoryBreakdown.length === 0 ? (
+                <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+                  <h2 className="text-base font-bold text-text">Gastos por categoría</h2>
+                  <p className="mt-1.5 text-sm text-muted">
+                    Aquí verás cómo se distribuyen tus egresos por categoría en cuanto registres tu primer gasto.
+                  </p>
+                </section>
+              ) : null}
+            </div>
+          </div>
         </div>
+      ) : null}
 
-        <SummaryMetrics summary={summary} />
+      {activeSection === "registrar" ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-text">
+                {editingMovement ? "Editar movimiento" : "Registrar movimiento"}
+              </h1>
+              <p className="text-sm text-muted">
+                Captura ingresos o gastos al instante; todo se guarda en este dispositivo sin conexión.
+              </p>
+            </div>
 
-        <BudgetCard summary={summary} onUpdateBudget={handleUpdateBudget} />
+            <button
+              type="button"
+              onClick={() => navigateToSection("resumen")}
+              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-text hover:bg-panel"
+            >
+              <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
+              <span>Volver al resumen</span>
+            </button>
+          </div>
 
-        <CategoryBreakdown
-          items={categoryBreakdown}
-          activeCategory={filterCategory}
-          onSelectCategory={handleSelectBreakdownCategory}
-        />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-7">
+              <MovementForm
+                key={editingMovement?.id ?? "new"}
+                editingMovement={editingMovement}
+                onSave={handleSaveMovement}
+                onCancelEdit={handleCancelEdit}
+                onDraftPreviewChange={setDraftPreview}
+              />
+            </div>
 
-        <div ref={formSectionRef}>
-          <MovementForm
-            key={editingMovement?.id ?? "new"}
-            editingMovement={editingMovement}
-            onSave={handleSaveMovement}
-            onCancelEdit={() => setEditingId(null)}
-          />
+            <div className="lg:col-span-5">
+              <MovementImpactPreview
+                projection={impactProjection}
+                budgetLimitCents={state.budget.limitCents}
+                draftType={
+                  editingMovement && draftPreview.amountCents === null
+                    ? editingMovement.type
+                    : draftPreview.type
+                }
+                hasValidAmount={Boolean(draftPreview.amountCents && draftPreview.amountCents > 0)}
+              />
+            </div>
+          </div>
         </div>
+      ) : null}
 
-        <section aria-label="Historial de movimientos" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-text">Historial de movimientos</h2>
+      {activeSection === "movimientos" ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-text">
+                Historial de movimientos
+              </h1>
+              <p className="text-sm text-muted">
+                Busca, filtra por tipo o categoría y edita o elimina registros con deshacer en 3 segundos.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigateToSection("registrar")}
+              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-btn-emerald px-4 py-2 text-[13px] font-semibold text-btn-emerald-fg hover:bg-btn-emerald-hover"
+            >
+              <Plus className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              <span>Nuevo movimiento</span>
+            </button>
           </div>
 
           <MovementFilters
@@ -611,6 +886,8 @@ export function ExpenseTrackerApp() {
             onFilterTypeChange={handleFilterTypeChange}
             filterCategory={filterCategory}
             onFilterCategoryChange={setFilterCategory}
+            sortOrder={sortOrder}
+            onSortOrderChange={setSortOrder}
             searchQuery={searchQuery}
             onSearchQueryChange={setSearchQuery}
             counts={counts}
@@ -630,18 +907,73 @@ export function ExpenseTrackerApp() {
             onResetFilters={handleResetFilters}
             onLoadSample={handleLoadSampleMovements}
           />
-        </section>
+        </div>
+      ) : null}
 
-        <DataTools
-          hasMovements={state.movements.length > 0}
-          onExportCsv={handleExportCsv}
-          onExportJson={handleExportJson}
-          onImportJsonFile={(file) => {
-            void handleImportJsonFile(file);
-          }}
-          onClearMovements={handleClearMovements}
+      {activeSection === "presupuesto" ? (
+        <div className="space-y-5">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-text">
+              Presupuesto, alertas y respaldo
+            </h1>
+            <p className="text-sm text-muted">
+              Ajusta tu límite mensual, gestiona notificaciones del Service Worker y exporta o restaura tus datos locales.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-5 lg:col-span-6">
+              <BudgetCard
+                summary={summary}
+                onUpdateBudget={handleUpdateBudget}
+                showQuickPresets
+              />
+              <NotificationsPanel
+                permission={permission}
+                alertsEnabled={state.notifications.enabled}
+                lastNotifiedThreshold={state.notifications.lastNotifiedThreshold}
+                onToggleAlerts={handleActivateAlerts}
+                onSendTestAlert={handleSendTestAlert}
+              />
+            </div>
+
+            <div className="space-y-5 lg:col-span-6">
+              <DataTools
+                hasMovements={state.movements.length > 0}
+                onExportCsv={handleExportCsv}
+                onExportJson={handleExportJson}
+                onImportJsonFile={(file) => {
+                  void handleImportJsonFile(file);
+                }}
+                onRequestClearMovements={() =>
+                  setConfirmState({
+                    kind: "clear-history",
+                    count: state.movements.length,
+                  })
+                }
+                onRequestResetApp={() =>
+                  setConfirmState({
+                    kind: "reset-app",
+                    count: state.movements.length,
+                  })
+                }
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {confirmCopy ? (
+        <ConfirmDialog
+          open={Boolean(confirmState)}
+          title={confirmCopy.title}
+          description={confirmCopy.description}
+          confirmLabel={confirmCopy.confirmLabel}
+          tone={confirmCopy.tone}
+          onConfirm={handleConfirmDialogAccept}
+          onCancel={() => setConfirmState(null)}
         />
-      </main>
-    </>
+      ) : null}
+    </AppShell>
   );
 }

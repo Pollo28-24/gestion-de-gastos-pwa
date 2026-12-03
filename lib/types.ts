@@ -79,6 +79,10 @@ export interface FinanceSummary {
   activeThreshold: NotificationThreshold | null;
 }
 
+export type AppSection = "resumen" | "registrar" | "movimientos" | "presupuesto";
+
+export type MovementSortOrder = "recent" | "highest" | "lowest";
+
 export type MovementFilterType = "all" | MovementType;
 
 export type MovementFilterCategory = "all" | CategoryId;
@@ -90,4 +94,23 @@ export interface CategoryBreakdownItem {
   count: number;
   percentageOfExpenses: number;
   percentageOfBudget: number;
+}
+
+export interface PeriodInsights {
+  movementCount: number;
+  expenseCount: number;
+  incomeCount: number;
+  averageExpenseCents: number;
+  largestExpense: { concept: string; amountCents: number; category: CategoryId } | null;
+  remainingBefore80Cents: number;
+}
+
+export interface MovementImpactProjection {
+  currentBalanceCents: number;
+  projectedBalanceCents: number;
+  currentPercentage: number;
+  projectedPercentage: number;
+  projectedLevel: BudgetAlertLevel;
+  willCross80: boolean;
+  willCross100: boolean;
 }

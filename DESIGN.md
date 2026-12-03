@@ -64,14 +64,15 @@ description: Sistema visual en modo Operate (claro y oscuro automático según p
 
 ## Layout & Touch Ergonomics
 
-- Contenedor centrado `max-w-3xl` (`768px`) con padding `px-4 sm:px-6`.
+- **App Shell multisección responsive (`AppShell`):**
+  - En escritorio (`lg: >= 1024px`, `max-w-7xl`), la interfaz se divide en barra superior global (`ConnectionBadge`, `NotificationToggle`, `InstallPrompt`), rail lateral izquierdo de navegación + estado rápido, y área de trabajo amplia multi-columna sin desperdicio de márgenes.
+  - En móvil/tablet (`< 1024px`), barra superior compacta + navegación inferior fija (`pb-[env(safe-area-inset-bottom)]`) con botones de `>= 48px` (`min-h-12`) entre `Inicio`, `Nuevo`, `Lista` y `Ajustes`.
 - Todos los botones, enlaces, chips rápidos y acciones de fila mantienen tamaño táctil mínimo `44×44px` (`min-h-11`, `min-w-11`).
-- Flujo vertical de lectura:
-  1. Cabecera fija (`ConnectionBadge`, `NotificationToggle`, `InstallPrompt`).
-  2. Título + guía interactiva (`QuickGuideToggle` / `QuickGuidePanel` flotante anclado sin CLS) y resumen financiero (`Saldo Disponible` + `Presupuesto`, `Ingresos`, `Egresos`).
-  3. Presupuesto límite (barra GPU `scaleX` con marcadores `80%` y `100%`) + desglose interactivo de gastos por categoría (`CategoryBreakdown`).
-  4. Captura rápida de movimiento (`MovementForm` con chips de monto rápido `$50/$100/$200/$500`, crear o editar inline).
-  5. Historial de movimientos con filtros por tipo, categoría y búsqueda + bloque offline de exportación/respaldo CSV y JSON (`DataTools`).
+- **4 interfaces dedicadas con jerarquía clara:**
+  1. **Resumen (`resumen`):** grid de 2 columnas con `Saldo Disponible`, `Presupuesto límite`, `Panorama del periodo` (`SummaryInsights` + últimos movimientos) y `Gastos por categoría` interactivo.
+  2. **Registrar (`registrar`):** captura o edición de movimiento junto a `Simulador de impacto estimado` (`MovementImpactPreview`) en tiempo real antes de guardar.
+  3. **Movimientos (`movimientos`):** historial dedicado con barra amplia de filtros (`Todos`/`Gastos`/`Ingresos`, selector de categoría, selector de orden, buscador y neto filtrado).
+  4. **Presupuesto y Datos (`presupuesto`):** configuración del presupuesto límite (con atajos), panel de alertas nativas del Service Worker (con botón de prueba), exportación CSV/respaldo JSON y acciones destructivas protegidas por `ConfirmDialog` (`role="alertdialog"`).
 
 ## Feedback & Motion
 

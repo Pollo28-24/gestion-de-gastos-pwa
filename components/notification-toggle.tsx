@@ -10,6 +10,7 @@ import {
 interface NotificationToggleProps {
   alertsEnabled: boolean;
   onActivateClick: () => void;
+  fullWidth?: boolean;
 }
 
 const permissionListeners = new Set<() => void>();
@@ -44,10 +45,10 @@ function subscribeClientMount(): () => void {
   return () => {};
 }
 
-export function NotificationToggle({
-  alertsEnabled,
-  onActivateClick,
-}: NotificationToggleProps) {
+export function useNotificationPermission(): {
+  isClient: boolean;
+  permission: NotificationPermissionValue;
+} {
   const isClient = useSyncExternalStore(
     subscribeClientMount,
     () => true,
@@ -59,6 +60,16 @@ export function NotificationToggle({
     getNotificationPermissionStatus,
     () => "default",
   );
+
+  return { isClient, permission };
+}
+
+export function NotificationToggle({
+  alertsEnabled,
+  onActivateClick,
+  fullWidth = false,
+}: NotificationToggleProps) {
+  const { isClient, permission } = useNotificationPermission();
 
   if (!isClient) {
     return (
@@ -99,7 +110,8 @@ export function NotificationToggle({
       aria-pressed={isActive}
       aria-label={label}
       className={[
-        "motion-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
+        "motion-press inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
+        fullWidth ? "w-full justify-start" : "justify-center",
         styleClass,
       ].join(" ")}
     >

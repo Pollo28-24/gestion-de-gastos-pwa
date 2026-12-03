@@ -6,7 +6,11 @@ import type {
   FinanceSummary,
   Movement,
   MovementDraft,
+  MovementImpactProjection,
+  MovementSortOrder,
+  MovementType,
   NotificationThreshold,
+  PeriodInsights,
   PersistedAppState,
 } from "@/lib/types";
 
@@ -279,4 +283,112 @@ export function calculateCategoryBreakdown(
   });
 
   return rows;
+}
+
+export function sortMovements(
+  movements: readonly Movement[],
+  order: MovementSortOrder,
+): Movement[] {
+  if (order === "recent") {
+    return [...movements];
+  }
+
+  return [...movements].sort((a, b) => {
+    const diff =
+      order === "highest"
+        ? b.amountCents - a.amountCents
+        : a.amountCents - b.amountCents;
+    if (diff !== 0) return diff;
+    return b.createdAt.localeCompare(a.createdAt);
+  });
+}
+
+export function calculatePeriodInsights(
+  movements: readonly Movement[],
+  budgetLimitCents: number,
+): PeriodInsights {
+  let expenseCount = 0;
+  let incomeCount = 0;
+  let totalExpenseCents = 0;
+  let largestExpense: PeriodInsights["largestExpense"] = null;
+
+  for (const item of movements) {
+    if (item.type === "income") {
+      incomeCount += 1;
+      continue;
+    }
+
+    expenseCount += 1;
+    totalExpenseCents += item.amountCents;
+    if (!largestExpense || item.amountCents > largestExpense.amountCents) {
+      largestExpense = {
+        concept: item.concept,
+        amountCents: item.amountCents,
+        category: item.category,
+      };
+    }
+  }
+
+  const safeLimit = budgetLimitCents > 0 ? budgetLimitCents : 0;
+  const threshold80Cents = Math.round(safeLimit * 0.8);
+
+  return {
+    movementCount: movements.length,
+    expenseCount,
+    incomeCount,
+    averageExpenseCents:
+      expenseCount > 0 ? Math.round(totalExpenseCents / expenseCount) : 0,
+    largestExpense,
+    remainingBefore80Cents: Math.max(0, threshold80Cents - totalExpenseCents),
+  };
+}
+
+/**
+ * Simula el impacto financiero antes de guardar un nuevo movimiento o editar uno existente.
+ */
+export function projectMovementImpact(
+  movements: readonly Movement[],
+  budgetLimitCents: number,
+  draftType: MovementType,
+  draftAmountCents: number,
+  editingId: string | null = null,
+): MovementImpactProjection {
+  const current = calculateFinanceSummary(movements, budgetLimitCents);
+  const safeAmount = Number.isFinite(draftAmountCents) && draftAmountCents > 0
+    ? Math.round(draftAmountCents)
+    : 0;
+
+  const baseMovements = editingId
+    ? movements.filter((item) => item.id !== editingId)
+    : movements;
+
+  const simulatedList: Movement[] =
+    safeAmount > 0
+      ? [
+          ...baseMovements,
+          {
+            id: "__preview__",
+            concept: "Vista previa",
+            amountCents: safeAmount,
+            type: draftType,
+            category: getDefaultCategory(draftType),
+            createdAt: "",
+            updatedAt: "",
+          },
+        ]
+      : [...baseMovements];
+
+  const projected = calculateFinanceSummary(simulatedList, budgetLimitCents);
+
+  return {
+    currentBalanceCents: current.availableBalanceCents,
+    projectedBalanceCents: projected.availableBalanceCents,
+    currentPercentage: current.consumedPercentage,
+    projectedPercentage: projected.consumedPercentage,
+    projectedLevel: projected.alertLevel,
+    willCross80:
+      current.activeThreshold === null && projected.activeThreshold === 80,
+    willCross100:
+      current.activeThreshold !== 100 && projected.activeThreshold === 100,
+  };
 }

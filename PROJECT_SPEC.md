@@ -410,9 +410,9 @@ export interface FinanceSummary {
 - [x] **4.3** Ejecutar Lighthouse sobre build de producción (`npm run start`) verificando categorías PWA/Instalabilidad, Performance, Accessibility y Best Practices.
 
 ### Fase 5: Despliegue y verificación final
-- [x] **5.0 (Plus UX, Analítica y Animaciones):** Incorporar guía interactiva `Cómo usar` sin CLS ni ghost card (`QuickGuidePanel` con `clip-path` y `reduced-motion`), desglose interactivo de gastos por categoría (`CategoryBreakdown`), filtro por categoría + resumen neto filtrado, chips rápidos de monto (`$50/$100/$200/$500`), carga de datos de ejemplo, y exportación/respaldo CSV y JSON 100% offline (`DataTools`) con auditoría `impeccable motion-capture` (`disposition: ship`) y 19 pruebas Vitest aprobadas.
-- [ ] **5.1** Publicar código en GitHub, desplegar en Railway (HTTPS activo) y dejar listo para importación en Vercel (`vercel.json`, `.vercelignore` y `next.config.ts`).
-- [x] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre el build de producción (`next start` local + Chrome CDP offline + servidor apagado; pendiente solo verificar los endpoints HTTPS públicos tras el paso 5.1).
+- [x] **5.0 (Plus UX, Analítica y Animaciones):** Incorporar arquitectura multisección (`AppShell` con 4 interfaces: `Resumen`, `Registrar` + simulador en vivo `MovementImpactPreview`, `Movimientos` con filtros completos + ordenamiento, y `Presupuesto y Datos` con `NotificationsPanel`, exportación CSV/JSON, `ConfirmDialog` para vaciar historial / sobrescribir al importar / restablecer todo, guía interactiva `QuickGuidePanel`, y desglose por categoría). Verificado con `impeccable motion-capture` (`disposition: ship`) y 20 pruebas Vitest aprobadas.
+- [x] **5.1** Publicar código en GitHub (`Pollo28-24/gestion-de-gastos-pwa`), conectar y desplegar en **Vercel** (`https://gestion-de-gastos-pwa.vercel.app`) y en **Railway** (`https://gestion-de-gastos-pwa-production.up.railway.app`) bajo HTTPS activo verificando `200 OK` en `/`, `/manifest.webmanifest`, `/sw.js`, `/offline` y los 11 íconos PWA.
+- [x] **5.2** Ejecutar el guion completo de evaluación (sección 11) sobre el build de producción (`next start` local + Chrome CDP offline + servidor apagado + verificación HTTPS en Vercel/Railway).
 
 ---
 

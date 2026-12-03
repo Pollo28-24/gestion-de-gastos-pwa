@@ -31,7 +31,11 @@ function subscribeClientMount(): () => void {
   return () => {};
 }
 
-export function InstallPrompt() {
+interface InstallPromptProps {
+  fullWidth?: boolean;
+}
+
+export function InstallPrompt({ fullWidth = false }: InstallPromptProps = {}) {
   const [promptEvent, setPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showManualGuide, setShowManualGuide] = useState(false);
@@ -113,7 +117,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="relative flex items-center">
+    <div className={fullWidth ? "relative w-full" : "relative flex items-center"}>
       <button
         type="button"
         onClick={handleInstallClick}
@@ -121,7 +125,8 @@ export function InstallPrompt() {
         aria-label="Instalar aplicación"
         aria-expanded={hasNativePrompt ? undefined : showManualGuide}
         className={[
-          "motion-press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
+          "motion-press inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold",
+          fullWidth ? "w-full justify-start" : "justify-center",
           hasNativePrompt
             ? "border-btn-emerald bg-btn-emerald text-btn-emerald-fg hover:bg-btn-emerald-hover"
             : "border-line-strong bg-surface text-muted hover:bg-panel hover:text-text",

@@ -3,10 +3,13 @@ import {
   addMovementToState,
   calculateCategoryBreakdown,
   calculateFinanceSummary,
+  calculatePeriodInsights,
   evaluateThresholdNotification,
+  projectMovementImpact,
   removeMovementFromState,
   replaceMovementsInState,
   restoreMovementInState,
+  sortMovements,
   updateBudgetLimitInState,
   updateMovementInState,
 } from "@/lib/finance";
@@ -298,5 +301,47 @@ describe("finance.evaluateThresholdNotification (deduplicación 80% / 100%)", ()
       [],
     );
     expect(cleared.movements).toEqual([]);
+  });
+
+  it("calcula panorama del periodo, ordena movimientos y proyecta impacto antes de guardar", () => {
+    const items = [
+      {
+        id: "1",
+        concept: "Pasajes",
+        amountCents: 10_000,
+        type: "expense" as const,
+        category: "transporte" as const,
+        createdAt: "2026-12-01T10:00:00Z",
+        updatedAt: "2026-12-01T10:00:00Z",
+      },
+      {
+        id: "2",
+        concept: "Materiales",
+        amountCents: 140_000,
+        type: "expense" as const,
+        category: "materiales" as const,
+        createdAt: "2026-12-02T10:00:00Z",
+        updatedAt: "2026-12-02T10:00:00Z",
+      },
+    ];
+
+    const insights = calculatePeriodInsights(items, 200_000);
+    expect(insights.averageExpenseCents).toBe(75_000);
+    expect(insights.largestExpense?.concept).toBe("Materiales");
+    expect(insights.remainingBefore80Cents).toBe(10_000); // 160k - 150k
+
+    const highestFirst = sortMovements(items, "highest");
+    expect(highestFirst[0]?.id).toBe("2");
+    const lowestFirst = sortMovements(items, "lowest");
+    expect(lowestFirst[0]?.id).toBe("1");
+
+    const cross80 = projectMovementImpact(items, 200_000, "expense", 15_000);
+    expect(cross80.willCross80).toBe(true);
+    expect(cross80.willCross100).toBe(false);
+    expect(cross80.projectedPercentage).toBe(82.5);
+
+    const cross100OnEdit = projectMovementImpact(items, 200_000, "expense", 195_000, "2");
+    expect(cross100OnEdit.willCross100).toBe(true);
+    expect(cross100OnEdit.projectedBalanceCents).toBe(-5_000);
   });
 });

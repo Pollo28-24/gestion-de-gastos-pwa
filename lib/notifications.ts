@@ -84,9 +84,8 @@ async function resolveActiveServiceWorkerRegistration(): Promise<ServiceWorkerRe
   }
 }
 
-export async function dispatchBudgetAlertViaServiceWorker(
-  threshold: NotificationThreshold,
-  summary: FinanceSummary,
+async function sendPayloadToServiceWorker(
+  payload: BudgetNotificationPayload,
 ): Promise<DispatchNotificationResult> {
   if (!isNotificationSupported()) {
     return { dispatched: false, via: "none", reason: "unsupported" };
@@ -96,7 +95,6 @@ export async function dispatchBudgetAlertViaServiceWorker(
     return { dispatched: false, via: "none", reason: "permission_not_granted" };
   }
 
-  const payload = buildBudgetNotificationPayload(threshold, summary);
   const registration = await resolveActiveServiceWorkerRegistration();
 
   if (registration?.active) {
@@ -118,4 +116,24 @@ export async function dispatchBudgetAlertViaServiceWorker(
   }
 
   return { dispatched: false, via: "none", reason: "service_worker_not_ready" };
+}
+
+export async function dispatchBudgetAlertViaServiceWorker(
+  threshold: NotificationThreshold,
+  summary: FinanceSummary,
+): Promise<DispatchNotificationResult> {
+  return sendPayloadToServiceWorker(
+    buildBudgetNotificationPayload(threshold, summary),
+  );
+}
+
+export async function dispatchTestAlertViaServiceWorker(
+  summary: FinanceSummary,
+): Promise<DispatchNotificationResult> {
+  const pct = formatPercentage(summary.consumedPercentage);
+  return sendPayloadToServiceWorker({
+    title: "Prueba de alerta · Gestión de Gastos",
+    body: `Service Worker activo. Consumo actual: ${pct} (${formatCurrency(summary.totalExpenseCents)} de ${formatCurrency(summary.budgetLimitCents)}).`,
+    tag: "budget-test-alert",
+  });
 }
